@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python Playground — testscript.info</title>
+  <meta name="description" content="Esegui codice Python direttamente nel browser grazie a Pyodide (WebAssembly). Nessuna installazione richiesta.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Python Playground — testscript.info">
+  <meta property="og:description" content="Esegui codice Python direttamente nel browser grazie a Pyodide (WebAssembly).">
+  <meta property="og:url" content="https://testscript.info/demo/python/">
+  <meta property="og:image" content="https://testscript.info/img/cover-image_1080.jpg">
+  <link rel="canonical" href="https://testscript.info/demo/python/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Python Playground — testscript.info">
+  <meta name="twitter:description" content="Esegui codice Python direttamente nel browser grazie a Pyodide (WebAssembly).">
+  <meta name="twitter:image" content="https://testscript.info/img/cover-image_1080.jpg">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Python Playground","description":"Esegui codice Python nel browser via Pyodide WASM.","url":"https://testscript.info/demo/python/","programmingLanguage":"Python","author":{"@type":"Person","name":"Antonio Trapasso"}}
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/social.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0f172a;--surface:#1e293b;--border:rgba(255,255,255,.08);--text:#e2e8f0;--muted:#94a3b8;--accent:#3776AB;--accent2:#FFD43B}
+    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--border:#e2e8f0;--text:#1e293b;--muted:#64748b}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+    .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+    .topbar a{color:var(--muted);text-decoration:none;font-size:.85rem;display:flex;align-items:center;gap:.4rem;transition:color .2s}
+    .topbar a:hover{color:var(--accent)}
+    .brand{font-weight:700;font-size:1.1rem;color:var(--text)}
+    .brand span{color:var(--accent)}
+    .controls{display:flex;gap:.5rem;align-items:center}
+    .btn{padding:.5rem 1rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-size:.85rem;font-weight:600;transition:all .2s;display:flex;align-items:center;gap:.4rem}
+    .btn:hover{border-color:var(--accent);color:var(--accent)}
+    .btn-run{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .btn-run:hover{opacity:.9;color:#fff}
+    .btn-run:disabled{opacity:.5;cursor:not-allowed}
+    .main{flex:1;display:grid;grid-template-rows:1fr 1fr;gap:0}
+    @media(min-width:768px){.main{grid-template-rows:1fr;grid-template-columns:1fr 1fr}}
+    .panel{display:flex;flex-direction:column}
+    .panel-header{padding:.6rem 1rem;background:var(--surface);border-bottom:1px solid var(--border);font-size:.8rem;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:.5rem}
+    .panel-header .dot{width:8px;height:8px;border-radius:50%}
+    textarea{flex:1;background:var(--bg);color:var(--accent2);border:none;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.9rem;resize:none;outline:none;tab-size:4}
+    #output{flex:1;background:var(--bg);color:#22c55e;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.85rem;overflow:auto;white-space:pre-wrap;border-left:1px solid var(--border)}
+    .loading{text-align:center;padding:2rem;color:var(--muted)}
+    .spinner{display:inline-block;width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .examples{padding:.5rem 1rem;display:flex;gap:.5rem;flex-wrap:wrap}
+    .example-btn{padding:.3rem .6rem;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:.75rem;transition:all .2s}
+    .example-btn:hover{border-color:var(--accent);color:var(--accent)}
+    .status{font-size:.75rem;color:var(--muted);padding:.4rem 1rem}
+    .theme-toggle{background:transparent;border:1px solid var(--border);color:var(--muted);width:34px;height:34px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+    .theme-toggle:hover{border-color:var(--accent);color:var(--text)}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:1rem">
+      <a href="../" class="brand">ts<span>.</span> <small style="font-weight:400;color:var(--muted)">/ python</small></a>
+    </div>
+    <div class="controls">
+      <button class="btn btn-run" id="runBtn" disabled onclick="runCode()">
+        <i class="bi bi-play-fill"></i> Esegui
+      </button>
+      <button class="btn" onclick="clearOutput()"><i class="bi bi-trash3"></i></button>
+      <button class="theme-toggle" onclick="toggleTheme()"><i class="bi bi-sun-fill" id="themeIcon"></i></button>
+      <a href="../"><i class="bi bi-arrow-left"></i> Demo Hub</a>
+    </div>
+  </div>
+
+  <div class="examples">
+    <span style="font-size:.75rem;color:var(--muted);margin-right:.3rem">Esempi:</span>
+    <button class="example-btn" onclick="loadExample('hello')">Hello World</button>
+    <button class="example-btn" onclick="loadExample('fibonacci')">Fibonacci</button>
+    <button class="example-btn" onclick="loadExample('sorting')">Sorting</button>
+    <button class="example-btn" onclick="loadExample('classes')">Classi OOP</button>
+    <button class="example-btn" onclick="loadExample('math')">Matematica</button>
+  </div>
+
+  <div class="main">
+    <div class="panel">
+      <div class="panel-header"><div class="dot" style="background:#3776AB"></div> editor.py</div>
+      <textarea id="code" spellcheck="false" placeholder="# Scrivi il tuo codice Python qui...">
+# 🐍 Python Playground — Powered by Pyodide (WASM)
+# Scrivi codice Python ed eseguilo nel browser!
+
+def fibonacci(n):
+    """Genera i primi n numeri di Fibonacci."""
+    a, b = 0, 1
+    result = []
+    for _ in range(n):
+        result.append(a)
+        a, b = b, a + b
+    return result
+
+# Calcola i primi 15 numeri di Fibonacci
+fib = fibonacci(15)
+print(f"Fibonacci (15): {fib}")
+print(f"Somma: {sum(fib)}")
+
+# List comprehension
+squares = [x**2 for x in range(1, 11)]
+print(f"\nQuadrati 1-10: {squares}")
+
+# Dictionary comprehension
+words = ["Python", "WebAssembly", "Browser", "Demo"]
+lengths = {w: len(w) for w in words}
+print(f"\nLunghezze parole: {lengths}")
+</textarea>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><div class="dot" style="background:#22c55e"></div> output</div>
+      <div id="output"><div class="loading"><div class="spinner"></div><br>Caricamento Pyodide (Python WASM)…</div></div>
+    </div>
+  </div>
+
+  <div class="status" id="status">Stato: caricamento runtime…</div>
+
+  <div class="social-share" id="socialShare">
+    <a href="#" class="share-fb" title="Facebook" onclick="shareOn('facebook')"><i class="bi bi-facebook"></i></a>
+    <a href="#" class="share-x" title="X" onclick="shareOn('x')"><i class="bi bi-twitter-x"></i></a>
+    <a href="#" class="share-li" title="LinkedIn" onclick="shareOn('linkedin')"><i class="bi bi-linkedin"></i></a>
+    <a href="#" class="share-wa" title="WhatsApp" onclick="shareOn('whatsapp')"><i class="bi bi-whatsapp"></i></a>
+    <a href="#" class="share-tg" title="Telegram" onclick="shareOn('telegram')"><i class="bi bi-telegram"></i></a>
+  </div>
+
+  <script src="../shared/social.js"></script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.27.0/full/pyodide.js"></script>
+  <script>
+    let pyodide = null;
+
+    const examples = {
+      hello: `# Hello World in Python
+print("Ciao Mondo! 🌍")
+print("Python funziona nel browser!")
+
+nome = "Developer"
+print(f"Benvenuto, {nome}!")
+
+for i in range(5):
+    print(f"  {'⭐' * (i+1)}")`,
+      fibonacci: document.getElementById('code').value,
+      sorting: `# Algoritmi di ordinamento a confronto
+import time
+
+def bubble_sort(arr):
+    a = arr[:]
+    n = len(a)
+    for i in range(n):
+        for j in range(0, n-i-1):
+            if a[j] > a[j+1]:
+                a[j], a[j+1] = a[j+1], a[j]
+    return a
+
+def quick_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    pivot = arr[len(arr)//2]
+    left = [x for x in arr if x < pivot]
+    mid = [x for x in arr if x == pivot]
+    right = [x for x in arr if x > pivot]
+    return quick_sort(left) + mid + quick_sort(right)
+
+import random
+data = [random.randint(1, 1000) for _ in range(500)]
+
+start = time.time()
+bubble_sort(data)
+t1 = time.time() - start
+
+start = time.time()
+quick_sort(data)
+t2 = time.time() - start
+
+print(f"Array di {len(data)} elementi")
+print(f"Bubble Sort: {t1:.4f}s")
+print(f"Quick Sort:  {t2:.4f}s")
+print(f"Quick sort è {t1/t2:.1f}x più veloce!")`,
+      classes: `# Programmazione orientata agli oggetti
+from dataclasses import dataclass, field
+from typing import List
+
+@dataclass
+class Task:
+    title: str
+    done: bool = False
+
+    def toggle(self):
+        self.done = not self.done
+        return self
+
+    def __str__(self):
+        icon = "✅" if self.done else "⬜"
+        return f"{icon} {self.title}"
+
+@dataclass
+class Project:
+    name: str
+    tasks: List[Task] = field(default_factory=list)
+
+    def add(self, title):
+        self.tasks.append(Task(title))
+        return self
+
+    @property
+    def progress(self):
+        if not self.tasks: return 0
+        return sum(1 for t in self.tasks if t.done) / len(self.tasks) * 100
+
+    def report(self):
+        print(f"📋 {self.name} ({self.progress:.0f}% completato)")
+        for t in self.tasks:
+            print(f"   {t}")
+
+p = Project("Demo Website")
+p.add("Setup progetto").add("Design UI").add("Backend API").add("Testing").add("Deploy")
+p.tasks[0].toggle()
+p.tasks[1].toggle()
+p.tasks[2].toggle()
+p.report()`,
+      math: `# Matematica con Python
+import math
+
+print("=== Costanti ===")
+print(f"π  = {math.pi:.15f}")
+print(f"e  = {math.e:.15f}")
+print(f"τ  = {math.tau:.15f}")
+
+print("\\n=== Operazioni ===")
+print(f"√2   = {math.sqrt(2):.10f}")
+print(f"2¹⁰  = {2**10}")
+print(f"10!  = {math.factorial(10):,}")
+print(f"20!  = {math.factorial(20):,}")
+
+print("\\n=== Sequenze ===")
+primes = []
+for n in range(2, 50):
+    if all(n % i != 0 for i in range(2, int(n**0.5)+1)):
+        primes.append(n)
+print(f"Primi < 50: {primes}")
+print(f"Conteggio:  {len(primes)}")
+
+print("\\n=== Trigonometria ===")
+for deg in [0, 30, 45, 60, 90]:
+    rad = math.radians(deg)
+    print(f"sin({deg:2d}°) = {math.sin(rad):7.4f}  |  cos({deg:2d}°) = {math.cos(rad):7.4f}")`
+    };
+
+    async function init() {
+      try {
+        pyodide = await loadPyodide();
+        document.getElementById('runBtn').disabled = false;
+        document.getElementById('output').textContent = '# Python pronto! Premi "Esegui" o Ctrl+Enter\n';
+        document.getElementById('status').textContent = 'Stato: Python pronto ✓';
+      } catch(e) {
+        document.getElementById('output').textContent = 'Errore caricamento Pyodide: ' + e.message;
+        document.getElementById('status').textContent = 'Stato: errore caricamento';
+      }
+    }
+
+    async function runCode() {
+      if (!pyodide) return;
+      const code = document.getElementById('code').value;
+      const out = document.getElementById('output');
+      const btn = document.getElementById('runBtn');
+      btn.disabled = true;
+      out.textContent = '';
+      try {
+        pyodide.runPython(`
+import io, sys
+sys.stdout = io.StringIO()
+sys.stderr = io.StringIO()
+`);
+        await pyodide.runPythonAsync(code);
+        const stdout = pyodide.runPython('sys.stdout.getvalue()');
+        const stderr = pyodide.runPython('sys.stderr.getvalue()');
+        out.textContent = stdout + (stderr ? '\n⚠️ Stderr:\n' + stderr : '');
+        if (!stdout && !stderr) out.textContent = '# (nessun output)';
+      } catch(e) {
+        out.textContent = '❌ Errore:\n' + e.message;
+        out.style.color = '#ef4444';
+        setTimeout(() => out.style.color = '', 3000);
+      }
+      btn.disabled = false;
+    }
+
+    function clearOutput() {
+      document.getElementById('output').textContent = '';
+    }
+
+    function loadExample(name) {
+      document.getElementById('code').value = examples[name] || '';
+    }
+
+    document.getElementById('code').addEventListener('keydown', e => {
+      if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); runCode(); }
+      if (e.key === 'Tab') { e.preventDefault(); const t=e.target,s=t.selectionStart; t.value=t.value.substring(0,s)+'    '+t.value.substring(t.selectionEnd); t.selectionStart=t.selectionEnd=s+4; }
+    });
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeIcon').className = next === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+      localStorage.setItem('demo_theme', next);
+    }
+    (() => { const s = localStorage.getItem('demo_theme'); if (s) { document.documentElement.setAttribute('data-theme', s); document.getElementById('themeIcon').className = s === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill'; }})();
+
+    init();
+  </script>
+</body>
+</html>
